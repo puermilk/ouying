@@ -20,26 +20,6 @@ python3 -m http.server 8901
 
 ---
 
-## 截图
-
-| 桌面 · 发现 | 桌面 · 详情 |
-|---|---|
-| ![桌面发现](screenshots/desktop-home.png) | ![桌面详情](screenshots/desktop-detail.png) |
-
-| 桌面 · 片库 | 桌面 · 任务 |
-|---|---|
-| ![桌面片库](screenshots/desktop-browse.png) | ![桌面任务](screenshots/desktop-tasks.png) |
-
-| 手机 · 发现 | 手机 · 详情 |
-|---|---|
-| ![手机发现](screenshots/mobile-home.png) | ![手机详情](screenshots/mobile-detail.png) |
-
-| 平板 · 发现 | 浅色主题 |
-|---|---|
-| ![平板发现](screenshots/tablet-home.png) | ![浅色主题](screenshots/desktop-home-light.png) |
-
----
-
 ## 可以试的 12 件事
 
 1. **卡片按压**：按住任意海报，卡片立刻缩到 `0.97`，松手回弹。
@@ -79,8 +59,7 @@ prototype/
 ├── js/
 │   ├── data.js           54 部影片 + 分类 / 筛选 / 本地演示任务
 │   └── app.js            渲染、搜索、详情、sheet 拖拽、转存 API
-├── img/                  从公开页面下载的 54 张海报（仅原型演示）
-└── screenshots/          桌面 / 手机 / 平板 / 浅色
+└── img/                  从公开页面下载的 54 张海报（仅原型演示）
 ```
 
 ---
