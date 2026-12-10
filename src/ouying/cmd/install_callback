@@ -1,0 +1,8 @@
+#!/bin/bash
+# 偶影：文件落盘后就位运行文件并启动服务（需要 root）。
+set -u
+PAYLOAD="$("$(cd "$(dirname "$0")" && pwd)/_common" 2>/dev/null || true)"
+if [ -n "${PAYLOAD:-}" ] && [ -x "$PAYLOAD/pkg_install.sh" ]; then
+    bash "$PAYLOAD/pkg_install.sh" && exit 0
+fi
+exit 0

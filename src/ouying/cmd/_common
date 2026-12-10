@@ -1,0 +1,32 @@
+#!/bin/bash
+# 偶影生命周期公共逻辑：解析 FPK 载荷目录的绝对路径。
+# 命中标志：pkg_install.sh。
+set -u
+
+CANDIDATES="
+${TRIM_APPDEST:-}/ouying
+${TRIM_APPDEST:-}/app/ouying
+${TRIM_APPDEST:-}/target/ouying
+${TRIM_APPDEST:-}/target/app/ouying
+/var/apps/ouying/target/ouying
+/var/apps/ouying/app/ouying
+/var/apps/ouying/ouying
+"
+
+for c in $CANDIDATES; do
+    case "$c" in /*/ouying) ;; *) continue ;; esac
+    if [ -x "$c/pkg_install.sh" ] || [ -x "$c/pkg_uninstall.sh" ]; then
+        echo "$c"
+        exit 0
+    fi
+done
+
+if [ -x /usr/local/ouying/pkg_install.sh ]; then
+    echo /usr/local/ouying
+    exit 0
+fi
+
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then
+    return 1
+fi
+exit 1

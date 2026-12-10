@@ -1,0 +1,15 @@
+appname               = ouying
+version               = 1.0.6
+display_name          = 偶影
+desc                  = 偶影 · 飞牛原生影视库。内置玩偶（wogg.net）分类与详情页，真站浏览、筛选、搜索；夸克 Cookie 登录后把分享真实转存到自己的目录，带任务队列、去重、重试与回读校验。纯 Python 标准库，不依赖 Docker；x86 / arm 双包。不含任何影视内容，也不内置片源与账号。
+platform              = x86
+source                = thirdparty
+maintainer            = ouying
+distributor           = ouying
+os_min_version        = 1.2.0
+desktop_uidir         = ui
+desktop_applaunchname = ouying.Application
+ctl_stop              = true
+checkport             = true
+service_port          = 22669
+changelog             = 1.0.6：手机端任务页筛选条改为横向滚动、隐藏自动刷新占位、页头可换行，「删除记录 / 每行删除」在手机上完整可见。1.0.5：修复浏览器缓存旧 app.js 导致看不到「删除记录」按钮——静态 JS/CSS 改为 no-store，index 资源版本号提到 1.0.5。1.0.4：任务页新增「删除记录」清空已完成/失败/已取消记录，每条已结束任务也可单独删除；排队中/转存中不允许直接删。1.0.3：修复有效 Cookie 仍报「夸克请求失败」——夸克成功响应是 {"success":true,"code":"OK"}，旧代码只认 code=0；现在同时接受 0/OK success。已用本地真实账号 Cookie 验证账号、目录、分享详情。1.0.2：静态资源加版本号并禁用 HTML 缓存，避免浏览器继续用旧版 app.js；夸克失败时记录 code/msg 并显示具体原因。1.0.1：修复 Cookie 登录报「夸克请求失败」——实际是 __puus 过期/缺失导致 cipherText 错误，现在会显示明确原因；新增夸克扫码登录（uop.quark.cn CAS + service_ticket 换 Cookie），登录框默认扫码，Cookie 仍作为兜底。1.0.0：完整版。① 真站首页/片库/搜索/详情，按页加载，不做启动预加载；② 源站地址内置，分类完整到 /vodtype/{id}.html，应用里不再单独设置网站地址；③ 夸克 Cookie 登录（0600 本机保存，前端不回显）、真实转存、目标目录自动创建、同名去重、任务队列、进度、失败重试、回读校验；④ CSRF 写保护；⑤ 深/浅色、减弱动效、手机 sheet、共享元素。

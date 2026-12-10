@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+data/
+src/ouying/app.tgz
+*.log
+.DS_Store

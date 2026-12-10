@@ -1,0 +1,46 @@
+#!/bin/bash
+# 偶影 — 应用中心 start/stop/status 入口
+set -u
+DIR=/usr/local/ouying
+PORT=22669
+LOG=$DIR/pkg.log
+CMDDIR="$(cd "$(dirname "$0")" && pwd)"
+PAYLOAD="$("$CMDDIR/_common" 2>/dev/null || true)"
+
+log() { echo "$(date '+%F %T') main($1): $2" >> "$LOG" 2>/dev/null; }
+mkdir -p "$DIR" 2>/dev/null || true
+
+health() {
+    curl -s --max-time 3 "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q '"ok":true'
+}
+
+case ${1:-} in
+start)
+    log start "payload=${PAYLOAD:-未找到}"
+    if [ -n "${PAYLOAD:-}" ] && [ -x "$PAYLOAD/pkg_install.sh" ]; then
+        bash "$PAYLOAD/pkg_install.sh" >> "$LOG" 2>&1
+    else
+        [ -x "$DIR/setup_units.sh" ] && bash "$DIR/setup_units.sh" >> "$LOG" 2>&1
+        systemctl enable ouying.service >/dev/null 2>&1
+        systemctl restart ouying.service >> "$LOG" 2>&1
+    fi
+    for _ in $(seq 1 40); do
+        if health; then log start "服务就绪"; exit 0; fi
+        sleep 0.5
+    done
+    log start "服务未就绪"
+    tail -n 20 "$LOG" >&2 2>/dev/null || true
+    exit 1
+    ;;
+stop)
+    log stop "停止服务"
+    systemctl stop ouying.service >/dev/null 2>&1
+    exit 0
+    ;;
+status)
+    if health; then exit 0; else exit 3; fi
+    ;;
+*)
+    exit 1
+    ;;
+esac

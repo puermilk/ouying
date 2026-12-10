@@ -1,0 +1,112 @@
+/* 偶影 · design tokens
+   字距随字号变化；颜色走语义 token；动效按 Apple 的 damping / response 思路。 */
+
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
+             "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+
+  --fs-display: clamp(34px, 4.4vw, 54px);
+  --fs-h1: clamp(28px, 3vw, 36px);
+  --fs-h2: 22px;
+  --fs-h3: 17px;
+  --fs-body: 15px;
+  --fs-body-lg: 17px;
+  --fs-callout: 14px;
+  --fs-caption: 13px;
+  --fs-micro: 11px;
+
+  --tracking-display: -0.025em;
+  --tracking-h1: -0.02em;
+  --tracking-h2: -0.012em;
+  --tracking-body: 0;
+  --tracking-caption: 0.01em;
+  --tracking-micro: 0.03em;
+
+  --lh-display: 1.04;
+  --lh-h1: 1.1;
+  --lh-h2: 1.2;
+  --lh-body: 1.55;
+
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 440ms;
+
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #0a0a0c;
+  --bg-1: #101013;
+  --bg-2: #17171b;
+  --surface: rgba(255, 255, 255, .045);
+  --surface-2: rgba(255, 255, 255, .075);
+  --surface-3: rgba(255, 255, 255, .11);
+  --text: rgba(255, 255, 255, .94);
+  --text-2: rgba(255, 255, 255, .62);
+  --text-3: rgba(255, 255, 255, .38);
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .16);
+
+  --accent: #f0a43c;
+  --accent-2: #ffc46b;
+  --accent-ink: #221405;
+  --accent-soft: rgba(240, 164, 60, .14);
+  --success: #3ddc97;
+  --danger: #ff6369;
+  --warning: #ffc53d;
+  --info: #6aa9ff;
+
+  --glass: rgba(16, 16, 19, .72);
+  --glass-2: rgba(24, 24, 28, .88);
+  --glass-border: rgba(255, 255, 255, .10);
+
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, .28);
+  --shadow-2: 0 14px 38px rgba(0, 0, 0, .46);
+  --shadow-3: 0 30px 90px rgba(0, 0, 0, .62);
+
+  --poster-bg: linear-gradient(150deg, #24242a, #121216 60%, #1d1a16);
+  --hero-ink: #fff;
+}
+
+[data-theme="light"] {
+  --bg: #f4f2ee;
+  --bg-1: #ffffff;
+  --bg-2: #eae7e1;
+  --surface: rgba(20, 18, 14, .045);
+  --surface-2: rgba(20, 18, 14, .075);
+  --surface-3: rgba(20, 18, 14, .11);
+  --text: #1b1a18;
+  --text-2: rgba(27, 26, 24, .62);
+  --text-3: rgba(27, 26, 24, .38);
+  --line: rgba(20, 18, 14, .10);
+  --line-strong: rgba(20, 18, 14, .18);
+
+  --accent: #c47a12;
+  --accent-2: #e89a2c;
+  --accent-ink: #fff8ec;
+  --accent-soft: rgba(196, 122, 18, .13);
+  --success: #1f8f5f;
+  --danger: #d33a3f;
+  --warning: #a87300;
+  --info: #2f6fce;
+
+  --glass: rgba(255, 255, 255, .72);
+  --glass-2: rgba(255, 255, 255, .92);
+  --glass-border: rgba(20, 18, 14, .08);
+
+  --shadow-1: 0 2px 10px rgba(40, 32, 20, .10);
+  --shadow-2: 0 14px 38px rgba(40, 32, 20, .16);
+  --shadow-3: 0 30px 90px rgba(40, 32, 20, .24);
+
+  --poster-bg: linear-gradient(150deg, #e6e1d8, #cfc8bc 60%, #e8ddc9);
+  --hero-ink: #fff;
+}
