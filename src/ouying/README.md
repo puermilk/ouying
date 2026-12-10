@@ -2,6 +2,8 @@
 
 `src/ouying/` 是可直接打包成 fnOS `.fpk` 的源码树；`src/ouying/app/` 下是 `app.tgz` 的内容。
 
+> 布局说明：`app/` 顶层是供本地开发 / 测试直接运行的副本，`app/ouying/` 是打包进 `app.tgz` 的载荷目录，两者业务代码保持一致；`cmd/`、`config/` 是应用中心生命周期入口与配置。
+
 ```
 src/ouying/
 ├── manifest                 fnOS 应用清单（version / platform 由打包脚本改写）
@@ -62,7 +64,6 @@ src/ouying/
 ## 打包
 
 ```bash
-cd wogg-native
 python3 tools/build_fpk.py 1.0.6            # x86 + arm
 python3 tools/build_fpk.py 1.0.6 --platform x86
 ```

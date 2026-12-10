@@ -1,4 +1,7 @@
-# 偶影 · wogg-native
+# 偶影 · ouying
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![version](https://img.shields.io/badge/version-1.0.6-blue.svg)](dist/SHA256SUMS.txt)
 
 飞牛 fnOS 原生应用：内置玩偶（wogg.net）的片库，在 NAS 上浏览、筛选、搜索，把夸克分享**真实转存**到自己的网盘目录。
 
@@ -46,6 +49,26 @@ appcenter-cli uninstall ouying   # 保留 /usr/local/ouying/data
 > 1.0.3 修复了一个关键兼容问题：夸克成功响应是 `{"success":true,"code":"OK"}`，旧代码只认 `code=0`，所以有效 Cookie 也会被误判成「夸克请求失败」。
 > Cookie 只写本机 `data/settings.json`（0600），**不会返回给前端**，也不会进安装包。
 
+## 截图
+
+| 桌面 · 发现 | 桌面 · 片库 |
+|---|---|
+| ![桌面发现](screenshots/final-home.png) | ![桌面片库](screenshots/final-browse.png) |
+
+| 桌面 · 详情 | 桌面 · 转存任务 |
+|---|---|
+| ![桌面详情](screenshots/final-detail.png) | ![桌面任务](screenshots/final-tasks-desktop.png) |
+
+| 手机 · 发现 | 手机 · 任务 |
+|---|---|
+| ![手机发现](screenshots/installed-mobile-home.png) | ![手机任务](screenshots/final-tasks-mobile.png) |
+
+扫码登录与设置页：
+
+| 扫码登录 | 设置 |
+|---|---|
+| ![扫码登录](screenshots/final-qr-login.png) | ![设置](screenshots/final-settings.png) |
+
 ## 现在能做什么
 
 - **发现**：真站 banner、本周精选、9 条首页片单。
@@ -85,7 +108,6 @@ python3 server.py --host 127.0.0.1 --port 22669 --data ./data
 ## 测试
 
 ```bash
-cd wogg-native
 python3 -m unittest discover -s tests -v
 ```
 
@@ -94,7 +116,6 @@ python3 -m unittest discover -s tests -v
 ## 重新打包
 
 ```bash
-cd wogg-native
 python3 tools/build_fpk.py 1.0.6
 ```
 
