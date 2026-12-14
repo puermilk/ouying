@@ -64,8 +64,8 @@ src/ouying/
 ## 打包
 
 ```bash
-python3 tools/build_fpk.py 1.0.6            # x86 + arm
-python3 tools/build_fpk.py 1.0.6 --platform x86
+python3 tools/build_fpk.py 1.0.10            # x86 + arm
+python3 tools/build_fpk.py 1.0.10 --platform x86
 ```
 
 - 纯 Python 标准库 + shell，无原生二进制 → 两个包共用同一份 `app.tgz`。
@@ -75,7 +75,7 @@ python3 tools/build_fpk.py 1.0.6 --platform x86
 ## 安装 / 升级
 
 ```bash
-appcenter-cli install-fpk dist/ouying-1.0.6-x86.fpk -v 1
+appcenter-cli install-fpk dist/ouying-1.0.10-x86.fpk -v 1
 appcenter-cli status ouying
 ```
 

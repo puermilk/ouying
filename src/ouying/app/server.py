@@ -22,11 +22,13 @@ import os
 import re
 import secrets
 import signal
+import socket
+import socketserver
 import sys
 import threading
 import time
 import traceback
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +38,7 @@ from quark import QuarkAuthError, QuarkClient, QuarkError, QuarkShareError  # no
 from store import Cache  # noqa: E402
 from tasks import TaskStore, TaskWorker  # noqa: E402
 
-VERSION = "1.0.6"
+VERSION = "1.0.10"
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(APP_DIR, "static")
 
@@ -50,6 +52,9 @@ DEFAULT_SETTINGS = {
 # 源站地址内置，不在应用里单独设置；分类页统一带 /vodtype/{id}.html
 SOURCE_MIRRORS = ["https://woggpan.888484.xyz", "https://www.wogg.net"]
 
+# 飞牛统一网关前缀：手机 App 从外网打开时走 https://<fnID>.fnos.net/app/ouying
+GATEWAY_PREFIX = "/app/ouying"
+
 TTL = {"home": 300, "browse": 600, "search": 120, "detail": 1800}
 IMG_TYPES = {
     "image/jpeg": ".jpg",
@@ -59,6 +64,17 @@ IMG_TYPES = {
     "image/avif": ".avif",
     "image/svg+xml": ".svg",
 }
+
+
+def _relative_api(value):
+    """把 /api/... 改成相对路径，使页面在 /app/ouying/ 网关前缀下也能取到数据。"""
+    if isinstance(value, str):
+        return value[1:] if value.startswith("/api/") else value
+    if isinstance(value, list):
+        return [_relative_api(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _relative_api(v) for k, v in value.items()}
+    return value
 
 
 def _blend(defaults: dict, user: dict) -> dict:
@@ -407,15 +423,34 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ouying/" + VERSION
     app: App = None  # type: ignore
 
+    def address_string(self):
+        try:
+            return self.client_address[0] or "unix"
+        except (TypeError, IndexError):
+            return "unix"
+
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
 
+    def _routed(self):
+        """去掉统一网关前缀。返回 (path, query)；需要跳转时返回 (None, None)。"""
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path == GATEWAY_PREFIX:
+            query = ("?" + parsed.query) if parsed.query else ""
+            self._redirect(GATEWAY_PREFIX + "/" + query)
+            return None, None
+        if path.startswith(GATEWAY_PREFIX + "/"):
+            path = path[len(GATEWAY_PREFIX):]
+        return path, parse_qs(parsed.query, keep_blank_values=True)
+
     def do_GET(self):
         try:
-            parsed = urlparse(self.path)
-            path = parsed.path
+            path, query = self._routed()
+            if path is None:
+                return
             if path.startswith("/api/"):
-                self._api_get(path, parse_qs(parsed.query, keep_blank_values=True))
+                self._api_get(path, query)
             else:
                 self._static(path)
         except (BrokenPipeError, ConnectionResetError):
@@ -443,8 +478,9 @@ class Handler(BaseHTTPRequestHandler):
         return bool(m and m.group(1) == self.app.csrf)
 
     def do_POST(self):
-        parsed = urlparse(self.path)
-        path = parsed.path
+        path, _ = self._routed()
+        if path is None:
+            return
         if not path.startswith("/api/"):
             self._json(404, {"ok": False, "error": "not found"})
             return
@@ -671,8 +707,16 @@ class Handler(BaseHTTPRequestHandler):
     # —— 响应 ——
 
     def _json(self, status: int, data: dict):
-        body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        body = json.dumps(_relative_api(data), ensure_ascii=False,
+                          separators=(",", ":")).encode("utf-8")
         self._bytes(status, body, "application/json; charset=utf-8", "no-store")
+
+    def _redirect(self, location: str):
+        self.send_response(301)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
 
     def _bytes(self, status: int, body: bytes, ctype: str, cache: str, extra=None):
         self.send_response(status)
@@ -685,6 +729,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+
+
+class UnixHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
+    """监听 Unix Socket，供飞牛统一网关（/app/ouying）转发。"""
+
+    address_family = socket.AF_UNIX
+    daemon_threads = True
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name = "unix"
+        self.server_port = 0
 
 
 def main():
@@ -700,21 +756,64 @@ def main():
 
     httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     httpd.daemon_threads = True
+    servers = [httpd]
+
+    socket_path = (os.environ.get("OUYING_SOCKET") or "").strip()
+    if socket_path:
+        try:
+            parent = os.path.dirname(socket_path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            if os.path.exists(socket_path):
+                os.unlink(socket_path)
+            unixd = UnixHTTPServer(socket_path, Handler)
+            unixd.daemon_threads = True
+            try:
+                os.chmod(socket_path, 0o666)
+            except OSError:
+                pass
+            servers.append(unixd)
+        except OSError as e:
+            socket_path = ""
+            print("统一网关 Socket 创建失败：%s" % e, file=sys.stderr, flush=True)
 
     stop = threading.Event()
 
     def _shutdown(signum, frame):
         stop.set()
-        threading.Thread(target=httpd.shutdown, daemon=True).start()
 
     signal.signal(signal.SIGTERM, _shutdown)
     signal.signal(signal.SIGINT, _shutdown)
 
-    print("偶影 %s · http://%s:%d · 数据 %s" % (VERSION, args.host, args.port, args.data), flush=True)
+    threads = [
+        threading.Thread(target=s.serve_forever, kwargs={"poll_interval": 0.4}, daemon=True)
+        for s in servers
+    ]
+    for t in threads:
+        t.start()
+
+    print("偶影 %s · http://%s:%d · 网关 %s · 数据 %s" % (
+        VERSION, args.host, args.port,
+        GATEWAY_PREFIX if socket_path else "未启用", args.data), flush=True)
     try:
-        httpd.serve_forever(poll_interval=0.4)
+        while not stop.wait(0.5):
+            pass
     finally:
-        httpd.server_close()
+        for s in servers:
+            try:
+                s.shutdown()
+            except Exception:
+                pass
+        for s in servers:
+            try:
+                s.server_close()
+            except Exception:
+                pass
+        if socket_path:
+            try:
+                os.unlink(socket_path)
+            except OSError:
+                pass
         app.close()
         print("已停止", flush=True)
 

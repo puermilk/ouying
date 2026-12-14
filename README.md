@@ -1,7 +1,7 @@
 # 偶影 · ouying
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-1.0.6-blue.svg)](dist/SHA256SUMS.txt)
+[![version](https://img.shields.io/badge/version-1.0.10-blue.svg)](dist/SHA256SUMS.txt)
 
 飞牛 fnOS 原生应用：内置玩偶（wogg.net）的片库，在 NAS 上浏览、筛选、搜索，把夸克分享**真实转存**到自己的网盘目录。
 
@@ -9,7 +9,7 @@
 - **架构**：x86 / arm 双包，同一份纯 Python 标准库载荷
 - **范围**：发现 + 转存（不做本地媒体库、不做播放、不做 TV）
 - **名字 / 端口**：偶影 / ouying · `22669`
-- **版本**：`1.0.6`
+- **版本**：`1.0.10`
 
 ## 安装与运行
 
@@ -19,6 +19,7 @@
 |---|---|
 | 本机访问 | http://127.0.0.1:22669/ |
 | 局域网访问 | `http://<NAS 的 IP>:22669/` |
+| 手机飞牛 App | 首页 →「全部应用」→「偶影」，直接在 App 内打开 |
 | 运行目录 | `/usr/local/ouying` |
 | 数据目录 | `/usr/local/ouying/data`（settings 权限 600） |
 | 服务 | `systemctl status ouying` |
@@ -31,6 +32,19 @@ appcenter-cli uninstall ouying   # 保留 /usr/local/ouying/data
 ```
 
 > `appcenter-cli start` 在部分 fnOS 版本会报 10500，但服务通常已经起来；以 `status` 为准。
+
+## 手机飞牛 App 里打开（局域网 / 外网都可以）
+
+1. 手机安装 **飞牛 App**，登录同一台 NAS（外网需要 NAS 已开启 FN Connect）。
+2. 打开飞牛 App → 首页 →「全部应用」→ 找到 **偶影**。
+3. 点击后直接在 App 内置的 WebUI 容器里打开，不会跳到外部浏览器。
+4. 想放到首页常用位置：在「全部应用」里长按 / 编辑首页，把「偶影」添加到首页图标。
+
+偶影注册了飞牛**统一网关**：入口是 `type=iframe` + `gatewayPrefix=/app/ouying`，App 实际打开的是系统域名下的 `https://<你的 fnID>.fnos.net:5667/app/ouying/`，由飞牛网关转发到应用自己的 Unix Socket（`/var/apps/ouying/target/app.sock`）。所以：
+
+- **外网 / 手机流量**：走 FN Connect 的 443 / 5667，不用给 22669 做端口映射。
+- **局域网**：同一入口也能用；另外仍可直接访问 `http://<NAS IP>:22669/`。
+- 顶部使用飞牛默认导航栏（显示「偶影」和返回），不会挡住应用自己的按钮。
 
 ## 第一次用：登录夸克（推荐扫码）
 
@@ -45,7 +59,7 @@ appcenter-cli uninstall ouying   # 保留 /usr/local/ouying/data
 3. 至少包含 `__uid`、`__pus`、`__puus` 三项，粘贴 →「保存并验证」。
 
 > 只复制 `__puus` 或 Cookie 过期时，夸克会返回 `cipherText is invalid!`；应用会直接提示「Cookie 不完整或 __puus 已失效」。
-> 1.0.6 修复手机端任务页排版，`删除记录` 与每行 `删除` 在 390px 宽度下完整可见；1.0.5 起静态 JS/CSS 使用 `no-store`，避免浏览器缓存旧版界面。
+> 1.0.10 起接入飞牛统一网关，手机在外网/流量下也能直接打开；1.0.8 起手机 App 内改用默认导航栏，避免浮层菜单遮住应用按钮；1.0.7 起应用入口使用飞牛 App 内置 WebUI 容器，`全部应用` 里点偶影可直接在 App 内打开；1.0.6 修复手机端任务页排版，`删除记录` 与每行 `删除` 在 390px 宽度下完整可见；1.0.5 起静态 JS/CSS 使用 `no-store`，避免浏览器缓存旧版界面。
 > 1.0.3 修复了一个关键兼容问题：夸克成功响应是 `{"success":true,"code":"OK"}`，旧代码只认 `code=0`，所以有效 Cookie 也会被误判成「夸克请求失败」。
 > Cookie 只写本机 `data/settings.json`（0600），**不会返回给前端**，也不会进安装包。
 
@@ -72,8 +86,8 @@ wogg 的网页在白天会把 `body` 设为 `visibility:hidden`，等广告遮�
 
 | 文件 | 说明 |
 |---|---|
-| [`dist/ouying-1.0.6-x86.fpk`](dist/ouying-1.0.6-x86.fpk) | x86_64 安装包 |
-| [`dist/ouying-1.0.6-arm.fpk`](dist/ouying-1.0.6-arm.fpk) | ARM64 安装包 |
+| [`dist/ouying-1.0.8-x86.fpk`](dist/ouying-1.0.8-x86.fpk) | x86_64 安装包 |
+| [`dist/ouying-1.0.8-arm.fpk`](dist/ouying-1.0.8-arm.fpk) | ARM64 安装包 |
 | [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt) | 校验和 |
 
 两个包共用同一份 `app.tgz`，只有 manifest 的 `platform` 行不同。
@@ -96,7 +110,7 @@ python3 -m unittest discover -s tests -v
 ## 重新打包
 
 ```bash
-python3 tools/build_fpk.py 1.0.6
+python3 tools/build_fpk.py 1.0.8
 ```
 
 ## 文件

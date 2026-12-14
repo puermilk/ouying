@@ -16,6 +16,7 @@ WorkingDirectory=$DIR
 Environment=OUYING_DATA=$DIR/data
 Environment=OUYING_HOST=0.0.0.0
 Environment=OUYING_PORT=22669
+Environment=OUYING_SOCKET=/var/apps/ouying/target/app.sock
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 $DIR/server.py
 Restart=always

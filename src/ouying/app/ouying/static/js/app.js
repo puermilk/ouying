@@ -1,7 +1,7 @@
 import {
   ITEMS, CATEGORIES, GENRES, YEARS, LETTERS, SORTS,
   FEATURED, QUARK, TASKS
-} from './data.js?v=1.0.6';
+} from './data.js?v=1.0.10';
 
 /* ── Icons ────────────────────────────────────────────────── */
 
@@ -126,7 +126,7 @@ function indexItems(items) {
 
 async function loadHome() {
   try {
-    const r = await fetch('/api/home', { cache: 'no-store' });
+    const r = await fetch('api/home', { cache: 'no-store' });
     if (!r.ok) return false;
     const d = await r.json();
     if (!d.ok || !Array.isArray(d.sections)) return false;
@@ -246,7 +246,7 @@ function updateQuarkUI() {
 
 async function refreshTasks() {
   if (!LIVE) return;
-  const r = await apiGet('/api/tasks?limit=50');
+  const r = await apiGet('api/tasks?limit=50');
   if (!r.ok) return;
   state.tasks = r.tasks || [];
   const sig = state.tasks.map((t) => [t.id, t.status, t.progress]).join('|');
@@ -337,7 +337,7 @@ async function startQrLogin() {
   if (!box || !status) return;
   box.innerHTML = '';
   status.textContent = '正在获取二维码…';
-  const r = await apiPost('/api/quark/qr/start', {});
+  const r = await apiPost('api/quark/qr/start', {});
   if (!r.ok) { status.textContent = r.error || '获取二维码失败'; return; }
   qrToken = r.token;
   try {
@@ -358,7 +358,7 @@ async function startQrLogin() {
 async function pollQrLogin() {
   if (!qrToken) return;
   const status = $('#qr-status');
-  const r = await apiPost('/api/quark/qr/poll', { token: qrToken });
+  const r = await apiPost('api/quark/qr/poll', { token: qrToken });
   if (!r.ok) {
     if (status) status.textContent = r.error || '查询扫码状态失败';
     return;
@@ -394,7 +394,7 @@ async function saveQuarkCookie() {
   btn.disabled = true;
   btn.textContent = '验证中…';
   err.textContent = '';
-  const r = await apiPost('/api/quark/login', { cookie });
+  const r = await apiPost('api/quark/login', { cookie });
   btn.disabled = false;
   btn.textContent = '保存并验证';
   if (!r.ok) { err.textContent = r.error || '登录失败'; return; }
@@ -407,7 +407,7 @@ async function saveQuarkCookie() {
 }
 
 async function checkQuark() {
-  const r = await apiPost('/api/quark/check', {});
+  const r = await apiPost('api/quark/check', {});
   if (r.ok) {
     state.quark = { ...state.quark, ...(r.quark || {}) };
     updateQuarkUI();
@@ -419,7 +419,7 @@ async function checkQuark() {
 }
 
 async function logoutQuark() {
-  const r = await apiPost('/api/quark/logout', {});
+  const r = await apiPost('api/quark/logout', {});
   if (r.ok) {
     state.quark = { ...state.quark, ...(r.quark || {}) };
     updateQuarkUI();
@@ -449,7 +449,7 @@ async function deleteTaskRecord(id) {
     toast('记录已删除');
     return;
   }
-  const r = await apiPost('/api/tasks/' + id + '/delete', {});
+  const r = await apiPost('api/tasks/' + id + '/delete', {});
   if (r.ok) { toast('记录已删除'); await refreshTasks(); }
   else toast(r.error || '删除失败');
 }
@@ -462,19 +462,19 @@ async function clearTaskRecords() {
     toast('记录已删除');
     return;
   }
-  const r = await apiPost('/api/tasks/clear', {});
+  const r = await apiPost('api/tasks/clear', {});
   if (r.ok) { toast(`已删除 ${r.deleted || 0} 条记录`); await refreshTasks(); }
   else toast(r.error || '删除失败');
 }
 
 async function retryTaskLive(id) {
-  const r = await apiPost('/api/tasks/' + id + '/retry', {});
+  const r = await apiPost('api/tasks/' + id + '/retry', {});
   if (r.ok) { toast('已重新排队'); await refreshTasks(); }
   else toast(r.error || '重试失败');
 }
 
 async function cancelTaskLive(id) {
-  const r = await apiPost('/api/tasks/' + id + '/cancel', {});
+  const r = await apiPost('api/tasks/' + id + '/cancel', {});
   if (r.ok) { toast('已取消'); await refreshTasks(); }
   else toast(r.error || '取消失败');
 }
@@ -724,7 +724,7 @@ async function renderBrowse() {
     }
   }
   try {
-    const r = await fetch('/api/browse?' + params.toString(), { cache: 'no-store' });
+    const r = await fetch('api/browse?' + params.toString(), { cache: 'no-store' });
     const d = await r.json();
     if (seq !== state.browse.seq || state.view !== 'browse') return;
     if (!d.ok) throw new Error(d.error || 'source');
@@ -864,13 +864,13 @@ function renderSettings() {
 
       <section class="setting-card">
         <h2>关于</h2>
-        <p class="hint">偶影 1.0.6 · 原生 FPK · x86 / arm</p>
+        <p class="hint">偶影 1.0.10 · 原生 FPK · x86 / arm</p>
         <p class="disclaimer">本应用不含任何影视内容，也不内置任何片源与账号。资源链接来自内置的第三方站点，转存使用你自己的夸克账号。请只访问你有权访问的内容，并遵守当地法律法规与站点条款。</p>
       </section>
     </div>
   `;
   if (LIVE) {
-    apiGet('/api/settings').then((r) => {
+    apiGet('api/settings').then((r) => {
       if (!r.ok) return;
       state.cacheBytes = r.cache_bytes || 0;
       const el = $('#cache-size');
@@ -944,7 +944,7 @@ async function submitSave(itemId, shareUrl) {
   }
   if (!url) { toast('这个条目没有夸克链接'); return; }
   const item = state.itemIndex.get(String(itemId)) || {};
-  const r = await apiPost('/api/tasks', {
+  const r = await apiPost('api/tasks', {
     share_url: url,
     save_path: state.quark.savePath || state.savePath,
     title: item.title || '',
@@ -1085,7 +1085,7 @@ function openDetail(id, cardEl) {
 
 async function hydrateDetail(overlay, id) {
   try {
-    const r = await fetch('/api/title/' + encodeURIComponent(id), { cache: 'no-store' });
+    const r = await fetch('api/title/' + encodeURIComponent(id), { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
     if (!d.ok || !d.item || !overlay.isConnected) return;
@@ -1393,7 +1393,7 @@ function scheduleLiveSearch(q) {
   const seq = ++searchSeq;
   searchTimer = setTimeout(async () => {
     try {
-      const r = await fetch('/api/search?q=' + encodeURIComponent(q), { cache: 'no-store' });
+      const r = await fetch('api/search?q=' + encodeURIComponent(q), { cache: 'no-store' });
       const d = await r.json();
       if (seq !== searchSeq || !d.ok || !Array.isArray(d.items)) return;
       renderSearchList(d.items.map(normalizeItem), q);
@@ -1618,7 +1618,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'clear-cache') {
       if (!LIVE) { toast('本地演示缓存已清理'); }
       else {
-        apiPost('/api/cache/clear', {}).then((r) => {
+        apiPost('api/cache/clear', {}).then((r) => {
           if (!r.ok) { toast(r.error || '清理失败'); return; }
           state.cacheBytes = 0;
           const el = $('#cache-size');
@@ -1642,7 +1642,7 @@ document.addEventListener('change', async (e) => {
     state.savePath = value;
     state.quark.savePath = value;
     if (LIVE) {
-      const r = await apiPost('/api/settings', { savePath: value });
+      const r = await apiPost('api/settings', { savePath: value });
       if (!r.ok) { toast(r.error || '保存失败'); return; }
     }
     toast('默认保存目录已更新');

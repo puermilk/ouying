@@ -5,3 +5,5 @@ data/
 src/ouying/app.tgz
 *.log
 .DS_Store
+
+screenshots/
